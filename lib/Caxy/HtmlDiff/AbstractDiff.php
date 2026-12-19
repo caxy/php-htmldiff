@@ -452,9 +452,13 @@ abstract class AbstractDiff
 
             // This regex splits up every word by separating it at every non alpha-numerical, it allows the specialChars
             // in the middle of a word, but not at the beginning or the end of a word.
-            // Split regex compiles to this (in default config case);
-            // /\s|[\.\,\(\)\']|[a-zA-Z0-9\.\,\(\)'\pL]+[a-zA-Z0-9\pL]|[^\s]/mu
-            $regex = sprintf('/\s|[%s]|[a-zA-Z0-9%s\pL]+[a-zA-Z0-9\pL]|[^\s]/mu', $specialCharacters, $specialCharacters);
+            // Keep character references intact so a diff tag cannot separate the final semicolon.
+            $regex = sprintf(
+                '/&(?:[a-zA-Z][a-zA-Z0-9]*|#[0-9]+|#[xX][a-fA-F0-9]+);|'
+                . '\s|[%s]|[a-zA-Z0-9%s\pL]+[a-zA-Z0-9\pL]|[^\s]/mu',
+                $specialCharacters,
+                $specialCharacters
+            );
 
             preg_match_all(
                 $regex,
